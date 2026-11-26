@@ -1,7 +1,10 @@
 # An Infinite Power-of-Two Generalization of Harborth's $H_8$ Configuration (Lean 4)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24564247.svg)](https://doi.org/10.5281/zenodo.24564247)
+
 **Author:** Yifan Guo (郭祎璠)  
 **ORCID:** [0009-0004-5698-0949](https://orcid.org/0009-0004-5698-0949)  
+**DOI (v1.0.0):** [10.5281/zenodo.24564247](https://doi.org/10.5281/zenodo.24564247) (Concept DOI: [10.5281/zenodo.24564246](https://doi.org/10.5281/zenodo.24564246))  
 **Email:** 1971618231@qq.com
 
 ## Overview
@@ -43,6 +46,23 @@ Requires Lean 4 `v4.36.0` (managed by `elan`):
 lake exe cache get
 lake build Erdos1082
 lake env lean AuditAxioms.lean
+```
+
+## Citation
+
+If you use or reference this formalization or note, please cite it via Zenodo:
+
+```bibtex
+@software{guo_2026_24564247,
+  author       = {Guo, Yifan},
+  title        = {{An Infinite Power-of-Two Generalization of Harborth's $H_8$ Configuration and a Lean 4 Formalization for Erd\H{o}s Problem \#1082}},
+  month        = nov,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.24564247},
+  url          = {https://doi.org/10.5281/zenodo.24564247}
+}
 ```
 
 ## AI Assistance Disclosure
