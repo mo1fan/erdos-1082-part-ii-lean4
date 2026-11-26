@@ -1,0 +1,221 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{An Infinite Power-of-Two Generalization of Harborth's $H_8$ Configuration and a Lean~4 Formalization for Erd\H{o}s Problem~\#1082}
+
+\author{Yifan Guo\thanks{Independent Researcher. Email: \texttt{1971618231@qq.com}. ORCID: \href{https://orcid.org/0009-0004-5698-0949}{0009-0004-5698-0949}.}}
+
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $A \subset \R^2$ be a finite set of $n$ points with no three points collinear. A classical conjecture of Szemer\'edi and Erd\H{o}s (Erd\H{o}s Problem~\#1082) asks whether $A$ determines at least $\lfloor n/2 \rfloor$ distinct distances, and more strongly whether there must exist a single point $x \in A$ determining at least $\lfloor n/2 \rfloor$ distinct distances to $A \setminus \{x\}$. While the main unpinned question remains open, the stronger pinned question has already been refuted by Harborth's $8$-point configuration $H_8$ (Erd\H{o}s--Fishburn 1997; Fishburn 2002; formalized in Lean~4 by Google DeepMind in February 2026) and by an odd-multiple family of $84m+42$ points built from a $42$-point concentric $21$-gon core (Xichuan and Cambie, December 2025).
+
+In this note we construct a new explicit infinite family $A_t \subset \R^2$ ($t \ge 0$) of $n = 2^{t+3}$ points directly generalizing Harborth's $H_8$ ($t = 0$) to all powers of two, where each level $t$ uses a distinct algebraic radius ratio $r_t = \sqrt{1+\sin^2(\pi/2^{t+2})} - \sin(\pi/2^{t+2})$ of unbounded degree $2^{t+2}$ over $\Q$. We prove via Eisenstein's criterion at $p=2$ and field norms modulo $4$ and $5$ that $A_t$ has no three collinear points, while every point of $A_t$ sees at most $n/2 - 1$ distinct distances. Finally, we give a complete, zero-\texttt{sorry} Lean~4 (Mathlib) formalization of the entire infinite family and the resulting asymptotic disproof of Erd\H{o}s Problem~\#1082 Part~(ii).
+\end{abstract}
+
+\section{Introduction}
+
+Let $A \subset \R^2$ be a set of $n$ points in the Euclidean plane with \emph{no three points on a line} (a \emph{non-trilinear} set). For $x \in A$, let
+\[
+d_A(x) := \bigl|\{\,\|x - y\| : y \in A \setminus \{x\}\,\}\bigr|
+\]
+denote the number of distinct pinned distances from $x$, and let $D(A) := |\{\|x - y\| : x, y \in A,\; x \neq y\}|$ denote the total number of distinct distances determined by $A$.
+
+Erd\H{o}s~\cite{Erdos1975,Erdos1987,Erdos1997} recorded the following two-part conjecture of Szemer\'edi, cataloged as Erd\H{o}s Problem~\#1082~\cite{Bloom1082}:
+\begin{enumerate}
+  \item[(i)] Does every non-trilinear $n$-point set $A \subset \R^2$ satisfy $D(A) \ge \lfloor n/2 \rfloor$?
+  \item[(ii)] More strongly, must there always exist a point $x \in A$ with $d_A(x) \ge \lfloor n/2 \rfloor$?
+\end{enumerate}
+Szemer\'edi proved the weaker bound $\max_{x \in A} d_A(x) \ge \lceil (n-1)/3 \rceil$ (see~\cite{Erdos1975}). Part~(i) remains open for general $n \ge 16$ (Altman~\cite{Altman1963} settled the convex case; recent work on small $k$-distance sets covers $n \le 15$).
+
+Part~(ii), however, is false. The smallest known counterexample is Heiko Harborth's $8$-point configuration $H_8$, consisting of two concentric squares rotated by $45^\circ$ with radius ratio $\sqrt{3/2} - \sqrt{1/2} = (\sqrt{3}-1)/\sqrt{2}$, in which every point sees exactly $3 = 8/2 - 1$ distinct distances~\cite{ErdosFishburn1997,Fishburn2002}. In December 2025, Xichuan and Cambie~\cite{Bloom1082} independently found a $42$-point counterexample built from two concentric regular $21$-gons with radius ratio $r_0$ satisfying $r_0^3 - r_0^2 - 2r_0 + 1 = 0$, and observed that taking odd multiples yields an infinite family of $84m + 42$ points sharing the same cubic ratio $r_0$ (the $42$-point case was verified in Lean~4 by \texttt{llllvvuu}). In February 2026, Google DeepMind's prover agent formalized Harborth's $H_8$ counterexample to Part~(ii) in Lean~4~\cite{FormalConjectures}.
+
+Our contribution is twofold:
+\begin{itemize}
+  \item We present a new infinite family $A_t$ ($t \ge 0$) of size $n = 2^{t+3}$ that directly generalizes Harborth's $H_8$ ($t = 0$) rather than subdividing a fixed core polygon. Each $A_t$ has a distinct radius ratio $r_t$ of algebraic degree $2^{t+2}$, and non-collinearity follows from an elementary field-norm obstruction using Eisenstein's criterion at $p = 2$.
+  \item We provide a complete, zero-\texttt{sorry} Lean~4 formalization over Mathlib's real Euclidean plane (\texttt{EuclideanSpace $\R$ (Fin 2)}), verifying both the entire infinite family and the asymptotic negation of Part~(ii). The Lean source is publicly available at \url{https://github.com/mo1fan/erdos-1082-part-ii-lean4}.
+\end{itemize}
+
+\section{Construction and Pinned-Distance Bound}
+
+For each integer $t \ge 0$, set $k := 2^{t+2}$, $n := 2k = 2^{t+3}$, and $\alpha_t := \pi / k = \pi / 2^{t+2}$. Define the inner radius
+\begin{equation}\label{eq:rdef}
+r_t := \sqrt{1 + \sin^2 \alpha_t} - \sin \alpha_t \in (0, 1),
+\end{equation}
+which is the unique positive root of the quadratic equation
+\begin{equation}\label{eq:rquad}
+r_t^2 + 2 r_t \sin \alpha_t = 1.
+\end{equation}
+Define the $n$-point set $A_t := \{O_j, I_j : 0 \le j < k\} \subset \R^2$ by
+\[
+O_j := \bigl(\cos(2j\alpha_t),\; \sin(2j\alpha_t)\bigr), \qquad
+I_j := \bigl(r_t \cos((2j+1)\alpha_t),\; r_t \sin((2j+1)\alpha_t)\bigr).
+\]
+Since $0 < r_t < 1$, the outer regular $k$-gon $\{O_j\}$ and the inner regular $k$-gon $\{I_j\}$ lie on disjoint concentric circles, so $|A_t| = 2k = 2^{t+3}$. For $t = 0$ ($k = 4$, $\alpha_0 = \pi/4$), we have $r_0 = \sqrt{3/2} - \sqrt{1/2} = (\sqrt{3}-1)/\sqrt{2}$, recovering Harborth's configuration $H_8$.
+
+\begin{theorem}\label{thm:main}
+For every integer $t \ge 0$, the set $A_t \subset \R^2$ satisfies:
+\begin{enumerate}
+  \item $|A_t| = 2^{t+3}$;
+  \item no three points of $A_t$ are collinear;
+  \item for every $x \in A_t$, $d_{A_t}(x) \le |A_t|/2 - 1 = 2^{t+2} - 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Pinned-distance bound]\label{prop:dist}
+For every $t \ge 0$ and every $x \in A_t$, we have $d_{A_t}(x) \le k - 1 = |A_t|/2 - 1$.
+\end{proposition}
+
+\begin{proof}
+Write $h := 2^{t+1} = k/2$ and $q := 2^t = k/4$. By rotational symmetry, consider first an outer point $O_i$.
+\begin{itemize}
+  \item For any $j \neq i$, setting $d = \min(|i-j|, k - |i-j|) \in \{1, \dots, h\}$, we have
+  \[
+  \|O_i - O_j\|^2 = 2 - 2\cos(2d\alpha_t).
+  \]
+  \item For any $0 \le j < k$, writing $u \equiv j - i \pmod{k}$ with $0 \le u < k$ and setting $c = \min(u, k - 1 - u) \in \{0, \dots, h - 1\}$, we have
+  \[
+  \|O_i - I_j\|^2 = 1 + r_t^2 - 2 r_t \cos\bigl((2c+1)\alpha_t\bigr).
+  \]
+\end{itemize}
+At $d = q = 2^t$ we have $2q\alpha_t = \pi/2$, so the outer chord squared length is $2 - 2\cos(\pi/2) = 2$. At $c = q \in \{0, \dots, h-1\}$ we have $(2q+1)\alpha_t = \pi/2 + \alpha_t$, so $\cos((2q+1)\alpha_t) = -\sin\alpha_t$, and by~\eqref{eq:rquad},
+\[
+1 + r_t^2 - 2 r_t (-\sin\alpha_t) = 1 + (r_t^2 + 2r_t\sin\alpha_t) = 2.
+\]
+Hence the $d = q$ outer distance coincides with the $c = q$ cross distance, leaving at most $(h - 1) + h = 2h - 1 = k - 1$ distinct distances from $O_i$.
+
+Similarly, from an inner point $I_i$, the inner chords have squared lengths $2r_t^2 - 2r_t^2\cos(2d\alpha_t)$ ($1 \le d \le h$) and the cross distances have the same squared lengths $1 + r_t^2 - 2r_t\cos((2c+1)\alpha_t)$ ($0 \le c < h$). At $d = q$ the inner chord squared length is $2r_t^2$, while at $c = q - 1 \in \{0, \dots, h-1\}$ we have $(2c+1)\alpha_t = \pi/2 - \alpha_t$ and $\cos((2c+1)\alpha_t) = \sin\alpha_t$, so~\eqref{eq:rquad} yields
+\[
+1 + r_t^2 - 2r_t\sin\alpha_t = (r_t^2 + 2r_t\sin\alpha_t) + r_t^2 - 2r_t\sin\alpha_t = 2r_t^2.
+\]
+Thus $d_{A_t}(I_i) \le (h - 1) + h = k - 1$ as well.
+\end{proof}
+
+\section{Non-Collinearity via Field Norms}
+
+Define the sequence of monic integer polynomials $P_s \in \Z[X]$ recursively by
+\[
+P_0(X) := X, \qquad P_{s+1}(X) := P_s(X^2 - 2) \quad (s \ge 0).
+\]
+
+\begin{lemma}\label{lem:poly}
+For every $s \ge 0$, $P_s$ is monic of degree $2^s$, irreducible over $\Q$, and satisfies $P_s(2\cos(\pi / 2^{s+1})) = 0$. Moreover, $P_s(-2) = 2$ for all $s \ge 1$.
+\end{lemma}
+
+\begin{proof}
+Monicity and $\deg P_s = 2^s$ follow by induction. Since $P_0(2\cos(\pi/2)) = 0$ and $(2\cos\theta)^2 - 2 = 2\cos(2\theta)$, induction gives $P_s(2\cos(\pi/2^{s+1})) = 0$. Clearly $P_{s+1}(x) = P_s(x)^2 - 2$, so $P_1(-2) = 2$ and $P_{s+1}(-2) = 2^2 - 2 = 2$ for all $s \ge 1$. For $s = 0$, $P_0(X) = X$ is irreducible. For $s \ge 1$, reducing modulo $2$ gives $P_s(X) \equiv X^{2^s} \pmod{2}$, while $P_s(0) = P_{s-1}(-2) \in \{-2, 2\}$ is not divisible by $4$. Hence $P_s$ is irreducible over $\Z$ by Eisenstein's criterion at $p = 2$, and therefore irreducible over $\Q$ by Gauss's lemma.
+\end{proof}
+
+\begin{lemma}\label{lem:nonsq}
+Set $u_t := P_t(6) \in \Z$. For every $t \ge 0$, neither $u_t$ nor $2 u_t$ is a square in $\Q$.
+\end{lemma}
+
+\begin{proof}
+We have $u_0 = 6$ and $u_{t+1} = u_t^2 - 2$. By induction, $u_t \equiv 2 \pmod{4}$ for all $t \ge 0$, so $v_2(u_t) = 1$ is odd and $u_t \notin (\Q^\times)^2$. Writing $u_t = 2 w_t$ gives $w_0 = 3$ and $w_{t+1} = 2 w_t^2 - 1$, whence $w_t \equiv 2 \pmod{5}$ for all $t \ge 1$. Thus $2 u_t \equiv 2 \pmod{5}$ for $t = 0$ and $2 u_t \equiv 3 \pmod{5}$ for $t \ge 1$. Since $2$ and $3$ are quadratic non-residues modulo $5$, $2 u_t \notin (\Q^\times)^2$ for all $t \ge 0$.
+\end{proof}
+
+\begin{proposition}[Field obstruction]\label{prop:field}
+Set $y_0 := 2\cos\alpha_t$ and $K := \Q(y_0) \subset \R$. For every $t \ge 0$, $r_t \notin K$.
+\end{proposition}
+
+\begin{proof}
+Set $x_0 := 2\cos(2\alpha_t) = y_0^2 - 2$ and $L := \Q(x_0) \subset K$. By Lemma~\ref{lem:poly}, the minimal polynomials of $y_0$ and $x_0$ over $\Q$ are $P_{t+1}$ and $P_t$, so $[K:\Q] = 2^{t+1} > 2^t = [L:\Q]$ and hence $y_0 \notin L$, while $K = L(y_0) = L \oplus L y_0$.
+
+Observe that $\sin\alpha_t = \cos((2^{t+1}-1)\alpha_t) \in K$ because $2\cos(m\alpha_t)$ is a polynomial in $y_0$ via the Chebyshev recurrence $2\cos((m+1)\alpha_t) = y_0 \cdot 2\cos(m\alpha_t) - 2\cos((m-1)\alpha_t)$. Suppose for contradiction that $r_t \in K$. Then
+\[
+z := 2(r_t + \sin\alpha_t) = 2\sqrt{1+\sin^2\alpha_t} \in K
+\]
+satisfies $z^2 = 4(1 + \sin^2\alpha_t) = 6 - x_0$. Write $z = a + b y_0$ with $a, b \in L$. Squaring and using $y_0^2 = x_0 + 2$ yields
+\[
+6 - x_0 = \bigl(a^2 + b^2(x_0 + 2)\bigr) + 2ab\, y_0.
+\]
+Since $y_0 \notin L$, we must have $2ab = 0$, so either $b = 0$ or $a = 0$.
+
+For any $c \in \Q$, the minimal polynomial of $x_0 + c$ over $\Q$ is $P_t(X - c)$, so its field norm is $N_{L/\Q}(x_0 + c) = (-1)^{2^t} P_t(-c)$. In particular,
+\[
+N_{L/\Q}(x_0 + 2) = (-1)^{2^t} P_t(-2) = 2, \qquad
+N_{L/\Q}(6 - x_0) = (-1)^{2^t} N_{L/\Q}(x_0 - 6) = P_t(6) = u_t
+\]
+for all $t \ge 0$ (checking $t = 0$ directly: $(-1)^1(-2) = 2$ and $(-1)^1((-1)^1 \cdot 6) = 6 = u_0$).
+\begin{itemize}
+  \item If $b = 0$, then $a^2 = 6 - x_0$ in $L$, so $N_{L/\Q}(a)^2 = u_t$, contradicting Lemma~\ref{lem:nonsq}.
+  \item If $a = 0$, then $(b(x_0 + 2))^2 = (6 - x_0)(x_0 + 2)$ in $L$, so $N_{L/\Q}(b(x_0+2))^2 = 2 u_t$, again contradicting Lemma~\ref{lem:nonsq}.
+\end{itemize}
+Therefore $r_t \notin K$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Items~(1) and~(3) follow from $0 < r_t < 1$ and Proposition~\ref{prop:dist}. For item~(2), suppose three distinct points $p, q, s \in A_t$ are collinear. They cannot all lie on the same circle. Thus two lie on one circle of radius $R \in \{1, r_t\}$ at angles $\theta_1, \theta_2$, and the third lies on the other circle of radius $\rho \in \{1, r_t\} \setminus \{R\}$ at angle $\varphi$. The vanishing of the $2\times 2$ cross-product determinant factors in polar coordinates as
+\[
+-2R \sin\!\left(\frac{\theta_2 - \theta_1}{2}\right)
+\left(\rho \cos\!\left(\varphi - \frac{\theta_1 + \theta_2}{2}\right) - R \cos\!\left(\frac{\theta_2 - \theta_1}{2}\right)\right) = 0.
+\]
+Write $\theta_1 = (2i + \epsilon)\alpha_t$, $\theta_2 = (2j + \epsilon)\alpha_t$, and $\varphi = (2\ell + 1 - \epsilon)\alpha_t$ with $i, j, \ell \in \{0, \dots, k-1\}$, $i \neq j$, and $\epsilon \in \{0, 1\}$. Then $(\theta_2 - \theta_1)/2 = m_1 \alpha_t$ with $m_1 := j - i$, $0 < |m_1| < k$, so $\sin(m_1 \alpha_t) \neq 0$, and $\varphi - (\theta_1 + \theta_2)/2 = m_2 \alpha_t$ with $m_2 := 2\ell + 1 - 2\epsilon - i - j$. Hence
+\begin{equation}\label{eq:chord}
+\rho \cos(m_2 \alpha_t) = R \cos(m_1 \alpha_t).
+\end{equation}
+If $\cos(m\alpha_t) = 0$ for an integer $m$, then $m\alpha_t \equiv \pi/2 = 2^{t+1}\alpha_t \pmod{\pi}$, forcing $2^{t+2} \mid (m - 2^{t+1})$ and hence $m$ to be even. If either cosine in~\eqref{eq:chord} vanished, then both would vanish, forcing both $m_1 = j - i$ and $m_2 = 2\ell + 1 - 2\epsilon - i - j$ to be even, which is impossible since $m_1 + m_2 = 2\ell + 1 - 2\epsilon - 2i$ is odd. Therefore both cosines are nonzero, and~\eqref{eq:chord} expresses $r_t$ as a quotient of $\cos(m_1\alpha_t)$ and $\cos(m_2\alpha_t)$, both of which lie in $K = \Q(y_0)$. Thus $r_t \in K$, contradicting Proposition~\ref{prop:field}.
+\end{proof}
+
+\begin{remark}
+While $A_t$ refutes Part~(ii) for arbitrarily large $n = 2^{t+3}$, it satisfies Part~(i) with $D(A_t) = 3n/4 - 2$ distinct distances in total.
+\end{remark}
+
+\section{Lean~4 Formalization}
+
+Theorem~\ref{thm:main} and the resulting disproofs of both the universal and asymptotic forms of Erd\H{o}s Problem~\#1082 Part~(ii) have been formally verified in Lean~4 (\texttt{v4.36.0}) using Mathlib's real Euclidean plane \texttt{EuclideanSpace $\R$ (Fin 2)} and standard collinearity predicate \texttt{Collinear $\R$}. The repository \url{https://github.com/mo1fan/erdos-1082-part-ii-lean4} compiles cleanly with \texttt{lake build Erdos1082} and passes \texttt{\#print axioms} auditing with zero \texttt{sorry} and only the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\section*{Acknowledgments and AI Disclosure}
+
+The author acknowledges the Erd\H{o}s Problems community~\cite{Bloom1082} for maintaining the open-problem database and documenting prior work on Problem~\#1082. The counterexample search, proof drafting, and Lean~4 formalization were carried out with assistance from an AI system (Antigravity / Gemini); the author reviewed all mathematical arguments, literature attributions, and formal definitions, and verified machine-checked compilation with Lean~4.
+
+\begin{thebibliography}{9}
+
+\bibitem{Altman1963}
+E.~Altman, \emph{On a problem of P.~Erd\H{o}s}, Amer.\ Math.\ Monthly \textbf{70} (1963), 148--157.
+
+\bibitem{Bloom1082}
+T.~F.~Bloom, \emph{Erd\H{o}s Problem~\#1082}, \url{https://www.erdosproblems.com/1082}, with comments by S.~Cambie, Xichuan (\texttt{eigensolver}), S.~Kesarwani, M.~Firsching, and others.
+
+\bibitem{Erdos1975}
+P.~Erd\H{o}s, \emph{On some problems of elementary and combinatorial geometry}, Ann.\ Mat.\ Pura Appl.\ (4) \textbf{103} (1975), 99--108.
+
+\bibitem{Erdos1987}
+P.~Erd\H{o}s, \emph{Some combinatorial and metric problems in geometry}, in Intuitive Geometry (Si\'ofok, 1985), Colloq.\ Math.\ Soc.\ J\'anos Bolyai \textbf{48}, North-Holland, 1987, pp.~167--177.
+
+\bibitem{Erdos1997}
+P.~Erd\H{o}s, \emph{Some of my favorite problems and results}, in The Mathematics of Paul Erd\H{o}s, I, Springer, 1997, pp.~47--67.
+
+\bibitem{ErdosFishburn1997}
+P.~Erd\H{o}s and P.~Fishburn, \emph{Distinct distances in finite planar sets}, Discrete Comput.\ Geom.\ \textbf{18} (1997), 27--44.
+
+\bibitem{Fishburn2002}
+P.~C.~Fishburn, \emph{A remarkable eight-point planar configuration}, Discrete Math.\ \textbf{252} (2002), 103--122.
+
+\bibitem{FormalConjectures}
+Google DeepMind, \emph{Formal Conjectures: \texttt{ErdosProblems/1082.lean}}, GitHub repository, \url{https://github.com/google-deepmind/formal-conjectures} (PR~\#2397, February 2026).
+
+\end{thebibliography}
+
+\end{document}
