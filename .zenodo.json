@@ -1,0 +1,22 @@
+{
+  "title": "An Infinite Power-of-Two Generalization of Harborth's H_8 Configuration and a Lean 4 Formalization for Erdos Problem #1082",
+  "upload_type": "software",
+  "description": "A complete, zero-sorry Lean 4 (Mathlib v4.36.0) formalization and accompanying LaTeX note presenting an infinite power-of-two family A_t (|A_t| = 2^(t+3)) generalizing Harborth's 8-point configuration H_8, with no three points collinear and every point determining at most |A_t|/2 - 1 distinct distances, formally refuting the asymptotic form of Erdos Problem #1082 Part (ii).",
+  "creators": [
+    {
+      "name": "Guo, Yifan",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0004-5698-0949"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "Erdos Problem 1082",
+    "Harborth configuration",
+    "distinct distances",
+    "combinatorial geometry",
+    "Lean 4",
+    "Mathlib",
+    "formal verification"
+  ]
+}
